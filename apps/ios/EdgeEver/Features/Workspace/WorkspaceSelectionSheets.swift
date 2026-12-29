@@ -4,7 +4,6 @@ struct SelectionMoreSheet: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.dismiss) private var dismiss
     @Bindable var store: WorkspaceStore
-    let onMerge: () -> Void
     let onShare: (MemoSummary) -> Void
     let onShareImage: (MemoSummary) -> Void
 
@@ -39,8 +38,7 @@ struct SelectionMoreSheet: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(AppTheme.title)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+                        .frame(width: 34, height: 34)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(env.preferences.t("关闭", en: "Close", pl: "Zamknij"))
@@ -60,16 +58,7 @@ struct SelectionMoreSheet: View {
             }
 
             selectionAction(
-                icon: "arrow.triangle.merge",
-                label: env.preferences.t("合并笔记", en: "Merge notes", pl: "Scal notatki"),
-                disabled: !store.canMergeSelection
-            ) {
-                dismiss()
-                onMerge()
-            }
-
-            selectionAction(
-                icon: store.nextSelectionPinValue ? "pin" : "pin.slash",
+                icon: "sparkles",
                 label: store.nextSelectionPinValue
                     ? env.preferences.t("置顶", en: "Pin", pl: "Przypnij")
                     : env.preferences.t("取消置顶", en: "Unpin", pl: "Odepnij"),
@@ -112,7 +101,6 @@ struct SelectionMoreSheet: View {
             Spacer(minLength: 0)
         }
         .background(AppTheme.card)
-        .preferredColorScheme(env.preferences.colorScheme)
     }
 
     private func selectionAction(
@@ -143,12 +131,9 @@ struct SelectionMoreSheet: View {
 struct MoveNotebookSheet: View {
     @Environment(AppEnvironment.self) private var env
     let notebooks: [Notebook]
-    let selectedNotebookId: String?
-    var onPick: (String) async -> String?
+    var onPick: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
-    @State private var pendingNotebookId: String?
-    @State private var moveError: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -183,80 +168,28 @@ struct MoveNotebookSheet: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
 
-            if let moveError {
-                Text(moveError)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.red)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(Color.red.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 8)
-            }
-
             ScrollView {
                 let items = NotebookHierarchy.treeItems(from: notebooks)
                 let visible = NotebookHierarchy.searchVisibleIds(notebooks: notebooks, searchText: query)
-                VStack(spacing: 2) {
+                VStack(spacing: 0) {
                     ForEach(items.filter { visible.contains($0.id) }) { item in
-                        let isPending = pendingNotebookId == item.id
-                        let isSelected = selectedNotebookId == item.id
-                        let isHighlighted = isPending || isSelected
                         Button {
-                            guard pendingNotebookId == nil else { return }
-                            pendingNotebookId = item.id
-                            moveError = nil
-                            Task {
-                                let error = await onPick(item.id)
-                                await MainActor.run {
-                                    pendingNotebookId = nil
-                                    if let error {
-                                        moveError = error
-                                    } else {
-                                        dismiss()
-                                    }
-                                }
-                            }
+                            onPick(item.id)
                         } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: "folder")
-                                    .font(.system(size: 15, weight: .medium))
-                                    .foregroundStyle(isHighlighted ? AppTheme.title : AppTheme.secondary)
-                                Text(item.name)
-                                    .font(.system(size: 15, weight: isHighlighted ? .bold : .semibold))
-                                    .foregroundStyle(AppTheme.title)
-                                    .lineLimit(1)
-                                Spacer(minLength: 8)
-                                if isPending {
-                                    ProgressView()
-                                        .controlSize(.small)
-                                        .tint(AppTheme.title)
-                                } else if isSelected {
-                                    Image(systemName: "checkmark")
-                                        .font(.system(size: 14, weight: .semibold))
-                                        .foregroundStyle(AppTheme.title)
-                                }
-                            }
-                            .padding(.leading, CGFloat(min(item.depth * 18, 54)))
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 46)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(isHighlighted ? AppTheme.searchFill : Color.clear)
-                            )
-                            .contentShape(Rectangle())
+                            Text(item.name)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(AppTheme.title)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.leading, CGFloat(min(item.depth * 18, 54)))
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 48)
                         }
                         .buttonStyle(.plain)
-                        .disabled(pendingNotebookId != nil)
                     }
                 }
-                .padding(.horizontal, 8)
             }
         }
         .background(AppTheme.card)
-        .preferredColorScheme(env.preferences.colorScheme)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.hidden)
     }

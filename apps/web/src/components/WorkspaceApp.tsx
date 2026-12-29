@@ -96,7 +96,6 @@ export const WorkspaceApp = ({
   demoMode,
   allowExternalObjectStorage = true,
   cloud = null,
-  cloudReadOnly = false,
   user,
   isLoggingOut,
   onLogout,
@@ -105,7 +104,6 @@ export const WorkspaceApp = ({
   demoMode: boolean;
   allowExternalObjectStorage?: boolean;
   cloud?: CloudInstanceInfo | null;
-  cloudReadOnly?: boolean;
   user: AuthUser | null;
   isLoggingOut: boolean;
   onLogout: () => void;
@@ -862,7 +860,6 @@ export const WorkspaceApp = ({
               authRequired={authRequired}
               user={user}
               cloud={cloud}
-              cloudReadOnly={cloudReadOnly}
               demoMode={demoMode}
               isLoggingOut={isLoggingOut}
               onLogout={onLogout}

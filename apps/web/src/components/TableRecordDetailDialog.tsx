@@ -46,11 +46,7 @@ import { DatePicker } from "./ui/date-picker";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { TableSingleSelect } from "./TableOptionPicker";
 import { TableMultiSelect } from "./TableMultiSelect";
-import {
-  buildTableImagePreviewTarget,
-  TableImagePreview,
-  type TableImagePreviewTarget,
-} from "./TableAttachmentCell";
+import { TableImagePreview, type TableImagePreviewTarget } from "./TableAttachmentCell";
 import { resolveSafeTableUrl } from "@/lib/table-url";
 import { toDesktopResourceDownloadUrl, toDesktopResourceUrl } from "@/lib/desktop-resources";
 import type { EdgeEverRepository } from "@/lib/repository";
@@ -260,7 +256,7 @@ function DetailAttachmentField({
                   <>
                     <button
                       type="button"
-                      onClick={() => onPreviewImage(buildTableImagePreviewTarget(items, item))}
+                      onClick={() => onPreviewImage({ src: href, alt: item.filename })}
                       aria-label={t("structuredTable.openAttachment", { name: item.filename })}
                       className="size-10 shrink-0 cursor-zoom-in overflow-hidden rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
                     >
@@ -268,7 +264,7 @@ function DetailAttachmentField({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onPreviewImage(buildTableImagePreviewTarget(items, item))}
+                      onClick={() => onPreviewImage({ src: href, alt: item.filename })}
                       className="min-w-0 flex-1 cursor-zoom-in truncate text-left text-[13px] text-slate-800 hover:underline focus-visible:outline-none focus-visible:underline"
                     >
                       {item.filename}
